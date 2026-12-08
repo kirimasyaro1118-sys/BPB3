@@ -43,9 +43,6 @@
   const profileTextInput = document.getElementById('profile-text-input');
   const saveProfileBtn = document.getElementById('save-profile-btn');
 
-  const otherContactInput = document.getElementById('other-contact-input');
-  const saveOtherContactBtn = document.getElementById('save-other-contact-btn');
-
   // クラスドロップダウン初期化
   function initClassSelect() {
     buildClassSelect.innerHTML = '';
@@ -516,23 +513,6 @@
     });
   }
 
-  // --- 🔗 他サイト・お問い合わせの保存 ---
-  function initOtherContactSection() {
-    if (otherContactInput) {
-      otherContactInput.value = currentData.otherAndContact || '';
-    }
-  }
-
-  if (saveOtherContactBtn) {
-    saveOtherContactBtn.addEventListener('click', () => {
-      if (otherContactInput) {
-        currentData.otherAndContact = otherContactInput.value.trim();
-        saveData();
-        alert('「他サイト・問い合わせ」画面の内容を保存しました！');
-      }
-    });
-  }
-
   // --- Base64データURIをBlobに変換するヘルパー ---
   function base64ToBlob(base64Str) {
     const parts = base64Str.split(';base64,');
@@ -737,7 +717,6 @@
   initClassSelect();
   initHistorySection();
   initProfileSection();
-  initOtherContactSection();
   renderBuildList();
   renderTipsList();
 
