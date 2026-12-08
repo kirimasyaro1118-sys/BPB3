@@ -276,14 +276,6 @@
     switchTab('main');
   });
 
-  const navOtherContact = document.getElementById('nav-other-contact');
-  if (navOtherContact) {
-    navOtherContact.addEventListener('click', (e) => {
-      e.preventDefault();
-      switchTab('other-contact');
-    });
-  }
-
   // --- 4. ページメインコンテンツのレンダリング ---
   function renderPageContent(tabId) {
     buildListContainer.innerHTML = '';
