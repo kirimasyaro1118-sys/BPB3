@@ -1010,3 +1010,64 @@ a {
 .btn-clear-image:hover {
   background: #ef4444;
 }
+
+/* --- ワンクリック保存ステータスバッジ ＆ トースト通知 --- */
+.admin-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.save-mode-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 11px;
+  border-radius: var(--radius-full);
+  font-size: 0.76rem;
+  font-weight: 700;
+  border: 1px solid var(--border-color);
+  background: var(--bg-card);
+  color: var(--text-muted);
+}
+
+.save-mode-badge.is-connected {
+  background: rgba(5, 150, 105, 0.14);
+  color: #059669;
+  border-color: #059669;
+}
+
+.save-mode-badge.is-remembered {
+  background: rgba(217, 119, 6, 0.14);
+  color: #d97706;
+  border-color: #d97706;
+}
+
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: #0f172a;
+  color: #f8fafc;
+  padding: 10px 20px;
+  border-radius: var(--radius-full);
+  font-size: 0.86rem;
+  font-weight: 600;
+  box-shadow: var(--shadow-lg);
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.25s ease;
+  z-index: 200;
+}
+
+html[data-theme="dark"] .toast,
+body[data-theme="dark"] .toast {
+  background: #f8fafc;
+  color: #0f172a;
+}
+
+.toast.visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}

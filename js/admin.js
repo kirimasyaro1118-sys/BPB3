@@ -34,6 +34,8 @@
   const adminTipsList = document.getElementById('admin-tips-list');
 
   const exportDataJsBtn = document.getElementById('export-datajs-btn');
+  const changeDirBtn = document.getElementById('change-dir-btn');
+  const saveModeBadge = document.getElementById('save-mode-badge');
   const exportJsonBtn = document.getElementById('export-json-btn');
   const importJsonFile = document.getElementById('import-json-file');
 
@@ -525,101 +527,283 @@
     return new Blob([uInt8Array], { type: contentType });
   }
 
-  // --- 🌐 ネット公開用 data.js エクスポート & 画像ファイル自動分離保存 ---
-  if (exportDataJsBtn) {
-    exportDataJsBtn.addEventListener('click', async () => {
-      // currentData のディープコピーを作成
-      const exportData = JSON.parse(JSON.stringify(currentData));
-      const newImageBlobs = {}; // { "assets/images/build-xxx.jpg": Blob }
+  // --- トースト通知ヘルパー ---
+  let toastTimer = null;
+  function showToast(message) {
+    const el = document.getElementById('toast');
+    if (!el) return;
+    el.textContent = message;
+    el.classList.add('visible');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('visible'), 2800);
+  }
 
-      // データ内の Base64 画像を自動検出し、ファイルパスに変換＆Blob抽出
-      exportData.builds.forEach(b => {
-        if (b.image && b.image.startsWith('data:image/')) {
-          const filePath = `assets/images/${b.id}.jpg`;
-          newImageBlobs[filePath] = base64ToBlob(b.image);
-          b.image = filePath;
+  // --- 🌐 ネット公開用 data.js & 新規画像 ワンクリック保存 (ローカルサーバー直接保存 + IndexedDBフォルダ記憶 + ダウンロード) ---
+  const IDB_NAME = 'bpb3_admin_db';
+  const IDB_STORE = 'handles';
+  const IDB_DIR_KEY = 'projectDir';
+
+  let isLocalServerAvailable = false;
+  let cachedDirHandle = null;
+
+  function openHandleDb() {
+    return new Promise((resolve, reject) => {
+      if (!('indexedDB' in window)) {
+        reject(new Error('IndexedDB unavailable'));
+        return;
+      }
+      const req = indexedDB.open(IDB_NAME, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(IDB_STORE)) {
+          db.createObjectStore(IDB_STORE);
         }
-        if (b.variantImage && b.variantImage.startsWith('data:image/')) {
-          const filePath = `assets/images/${b.id}_variant.jpg`;
-          newImageBlobs[filePath] = base64ToBlob(b.variantImage);
-          b.variantImage = filePath;
-        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function saveDirHandleToDb(handle) {
+    try {
+      const db = await openHandleDb();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).put(handle, IDB_DIR_KEY);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
       });
+    } catch (e) {
+      console.warn('Could not save directory handle to IndexedDB:', e);
+    }
+  }
 
-      const jsContent = `// バックパックバトルズ ビルドまとめ データファイル (自動生成)\nconst BPB_DATA = ${JSON.stringify(exportData, null, 2)};\n`;
-      
-      // 1. Chrome / Edge 向け File System Access API (直接保存)
-      if ('showDirectoryPicker' in window) {
-        try {
-          alert('プロジェクトのルートフォルダ (backpack-battles-wiki) を選択してください。\n\ndata.js および新規画像が直接フォルダへ書き出されます。');
-          const dirHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
-          
-          // js/data.js の保存
-          const jsDirHandle = await dirHandle.getDirectoryHandle('js', { create: true });
-          const dataJsFileHandle = await jsDirHandle.getFileHandle('data.js', { create: true });
-          const writable = await dataJsFileHandle.createWritable();
-          await writable.write(jsContent);
-          await writable.close();
+  async function loadDirHandleFromDb() {
+    try {
+      const db = await openHandleDb();
+      return await new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, 'readonly');
+        const req = tx.objectStore(IDB_STORE).get(IDB_DIR_KEY);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => reject(req.error);
+      });
+    } catch (e) {
+      return null;
+    }
+  }
 
-          // 新規画像があれば assets/images/ へ保存
-          const imagePaths = Object.keys(newImageBlobs);
-          if (imagePaths.length > 0) {
-            const assetsDirHandle = await dirHandle.getDirectoryHandle('assets', { create: true });
-            const imagesDirHandle = await assetsDirHandle.getDirectoryHandle('images', { create: true });
+  function updateSaveModeUI() {
+    if (!saveModeBadge) return;
+    if (isLocalServerAvailable) {
+      saveModeBadge.className = 'save-mode-badge is-connected';
+      saveModeBadge.textContent = '🟢 ワンクリック直接保存（ローカルサーバー接続中）';
+      if (changeDirBtn) changeDirBtn.style.display = 'none';
+    } else if (cachedDirHandle) {
+      saveModeBadge.className = 'save-mode-badge is-remembered';
+      saveModeBadge.textContent = `🟡 フォルダ記憶済み（${cachedDirHandle.name}）`;
+      if (changeDirBtn) changeDirBtn.style.display = 'inline-flex';
+    } else if ('showDirectoryPicker' in window) {
+      saveModeBadge.className = 'save-mode-badge';
+      saveModeBadge.textContent = '⚪ 初回のみフォルダ選択（次回から自動記憶）';
+      if (changeDirBtn) changeDirBtn.style.display = 'none';
+    } else {
+      saveModeBadge.className = 'save-mode-badge';
+      saveModeBadge.textContent = '⚪ ダウンロード保存モード';
+      if (changeDirBtn) changeDirBtn.style.display = 'none';
+    }
+  }
 
-            for (const filePath of imagePaths) {
-              const filename = filePath.replace('assets/images/', '');
-              const imgBlob = newImageBlobs[filePath];
-              const imgFileHandle = await imagesDirHandle.getFileHandle(filename, { create: true });
-              const imgWritable = await imgFileHandle.createWritable();
-              await imgWritable.write(imgBlob);
-              await imgWritable.close();
-            }
-          }
-
-          // 保存完了後、currentData もパス化されたデータで更新
-          currentData = exportData;
-          saveData();
-
-          alert('✨ プロジェクトフォルダへの「data.js」および画像の書き出し保存が完了しました！');
-          return;
-        } catch (err) {
-          if (err.name === 'AbortError') {
+  async function initSaveMode() {
+    if (location.protocol === 'http:' || location.protocol === 'https:') {
+      try {
+        const res = await fetch('/api/ping', { cache: 'no-store' });
+        if (res.ok) {
+          const info = await res.json();
+          if (info && info.app === 'bpb3-admin') {
+            isLocalServerAvailable = true;
+            updateSaveModeUI();
             return;
           }
-          console.warn('DirectoryPicker failed or declined, falling back to download:', err);
         }
+      } catch (e) {
+        // ローカルサーバー未起動時は次へ
       }
+    }
 
-      // 2. フォールバック: ファイルダウンロード
-      const blob = new Blob([jsContent], { type: "text/javascript;charset=utf-8" });
-      const downloadAnchor = document.createElement('a');
-      downloadAnchor.href = URL.createObjectURL(blob);
-      downloadAnchor.download = "data.js";
-      document.body.appendChild(downloadAnchor);
-      downloadAnchor.click();
-      downloadAnchor.remove();
+    if ('showDirectoryPicker' in window) {
+      cachedDirHandle = await loadDirHandleFromDb();
+    }
+    updateSaveModeUI();
+  }
 
-      const imagePaths = Object.keys(newImageBlobs);
-      if (imagePaths.length > 0) {
-        alert('「data.js」を出力しました。\n新規追加した画像ファイルも自動ダウンロードされますので、プロジェクトの「assets/images/」に保存してください。');
-        for (const filePath of imagePaths) {
-          const filename = filePath.replace('assets/images/', '');
-          const imgBlob = newImageBlobs[filePath];
-          const a = document.createElement('a');
-          a.href = URL.createObjectURL(imgBlob);
-          a.download = filename;
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
-        }
-      } else {
-        alert('「data.js」をダウンロードしました！\n\nこのファイルをプロジェクトの「js/data.js」に上書き保存してください。');
+  function flashExportSuccess() {
+    if (!exportDataJsBtn) return;
+    const originalText = exportDataJsBtn.textContent;
+    exportDataJsBtn.textContent = '✅ 保存しました！';
+    exportDataJsBtn.disabled = true;
+    setTimeout(() => {
+      exportDataJsBtn.textContent = originalText;
+      exportDataJsBtn.disabled = false;
+    }, 1800);
+  }
+
+  async function writeBundleToDirHandle(dirHandle, jsContent, newImageBlobs) {
+    let perm = await dirHandle.queryPermission({ mode: 'readwrite' });
+    if (perm !== 'granted') {
+      perm = await dirHandle.requestPermission({ mode: 'readwrite' });
+    }
+    if (perm !== 'granted') {
+      throw new Error('PERMISSION_DENIED');
+    }
+
+    const jsDirHandle = await dirHandle.getDirectoryHandle('js', { create: true });
+    const dataJsFileHandle = await jsDirHandle.getFileHandle('data.js', { create: true });
+    const writable = await dataJsFileHandle.createWritable();
+    await writable.write(jsContent);
+    await writable.close();
+
+    const imagePaths = Object.keys(newImageBlobs);
+    if (imagePaths.length > 0) {
+      const assetsDirHandle = await dirHandle.getDirectoryHandle('assets', { create: true });
+      const imagesDirHandle = await assetsDirHandle.getDirectoryHandle('images', { create: true });
+      for (const filePath of imagePaths) {
+        const filename = filePath.replace('assets/images/', '');
+        const imgBlob = newImageBlobs[filePath];
+        const imgFileHandle = await imagesDirHandle.getFileHandle(filename, { create: true });
+        const imgWritable = await imgFileHandle.createWritable();
+        await imgWritable.write(imgBlob);
+        await imgWritable.close();
       }
+    }
+  }
 
-      currentData = exportData;
-      saveData();
+  async function executeSaveDataJs(forcePickDirectory) {
+    const exportData = JSON.parse(JSON.stringify(currentData));
+    const newImageBlobs = {};
+    const newImagePayloads = [];
+
+    exportData.builds.forEach(b => {
+      if (b.image && b.image.startsWith('data:image/')) {
+        const filename = `${b.id}.jpg`;
+        const filePath = `assets/images/${filename}`;
+        newImageBlobs[filePath] = base64ToBlob(b.image);
+        newImagePayloads.push({ filename, base64: b.image });
+        b.image = filePath;
+      }
+      if (b.variantImage && b.variantImage.startsWith('data:image/')) {
+        const filename = `${b.id}_variant.jpg`;
+        const filePath = `assets/images/${filename}`;
+        newImageBlobs[filePath] = base64ToBlob(b.variantImage);
+        newImagePayloads.push({ filename, base64: b.variantImage });
+        b.variantImage = filePath;
+      }
     });
+
+    const jsContent = `// バックパックバトルズ ビルドまとめ データファイル (自動生成)\nconst BPB_DATA = ${JSON.stringify(exportData, null, 2)};\n`;
+
+    // 1. ローカル管理サーバー経由（完全ワンクリック・ダイアログなし）
+    if (isLocalServerAvailable && !forcePickDirectory) {
+      try {
+        const res = await fetch('/api/save-bundle', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json; charset=utf-8' },
+          body: JSON.stringify({ dataJs: jsContent, images: newImagePayloads })
+        });
+        if (res.ok) {
+          const result = await res.json();
+          currentData = exportData;
+          saveData();
+          flashExportSuccess();
+          const imgMsg = result.savedImages > 0 ? `（画像 ${result.savedImages}件も保存）` : '';
+          showToast(`✨ js/data.js をワンクリック保存しました！${imgMsg}`);
+          return;
+        }
+      } catch (err) {
+        console.warn('Local server save failed, falling back:', err);
+        isLocalServerAvailable = false;
+        updateSaveModeUI();
+      }
+    }
+
+    // 2. Chrome / Edge File System Access API + IndexedDB フォルダ記憶
+    if ('showDirectoryPicker' in window) {
+      try {
+        let dirHandle = forcePickDirectory ? null : cachedDirHandle;
+        if (!dirHandle) {
+          dirHandle = await window.showDirectoryPicker({ id: 'bpb3-root', mode: 'readwrite' });
+          cachedDirHandle = dirHandle;
+          await saveDirHandleToDb(dirHandle);
+          updateSaveModeUI();
+        }
+
+        await writeBundleToDirHandle(dirHandle, jsContent, newImageBlobs);
+        currentData = exportData;
+        saveData();
+        flashExportSuccess();
+        showToast('✨ フォルダの js/data.js へ直接保存しました！');
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') {
+          return;
+        }
+        if (cachedDirHandle && !forcePickDirectory) {
+          cachedDirHandle = null;
+          updateSaveModeUI();
+          try {
+            const picked = await window.showDirectoryPicker({ id: 'bpb3-root', mode: 'readwrite' });
+            cachedDirHandle = picked;
+            await saveDirHandleToDb(picked);
+            updateSaveModeUI();
+            await writeBundleToDirHandle(picked, jsContent, newImageBlobs);
+            currentData = exportData;
+            saveData();
+            flashExportSuccess();
+            showToast('✨ フォルダの js/data.js へ直接保存しました！');
+            return;
+          } catch (retryErr) {
+            if (retryErr && retryErr.name === 'AbortError') return;
+            console.warn('Retry directory picker failed:', retryErr);
+          }
+        }
+        console.warn('DirectoryPicker failed or declined, falling back to download:', err);
+      }
+    }
+
+    // 3. フォールバック: ファイルダウンロード
+    const blob = new Blob([jsContent], { type: 'text/javascript;charset=utf-8' });
+    const downloadAnchor = document.createElement('a');
+    downloadAnchor.href = URL.createObjectURL(blob);
+    downloadAnchor.download = 'data.js';
+    document.body.appendChild(downloadAnchor);
+    downloadAnchor.click();
+    downloadAnchor.remove();
+
+    const imagePaths = Object.keys(newImageBlobs);
+    if (imagePaths.length > 0) {
+      for (const filePath of imagePaths) {
+        const filename = filePath.replace('assets/images/', '');
+        const imgBlob = newImageBlobs[filePath];
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(imgBlob);
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }
+      showToast(`📥 data.js と画像 ${imagePaths.length} 件をダウンロードしました`);
+    } else {
+      showToast('📥 data.js をダウンロードしました（js/data.js へ上書きしてください）');
+    }
+
+    currentData = exportData;
+    saveData();
+  }
+
+  if (exportDataJsBtn) {
+    exportDataJsBtn.addEventListener('click', () => executeSaveDataJs(false));
+  }
+  if (changeDirBtn) {
+    changeDirBtn.addEventListener('click', () => executeSaveDataJs(true));
   }
 
   // --- JSONエクスポート ---
@@ -714,6 +898,7 @@
 
   // 初期化実行
   initThemeToggle();
+  initSaveMode();
   initClassSelect();
   initHistorySection();
   initProfileSection();

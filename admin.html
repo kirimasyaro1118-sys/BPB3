@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ローカル管理画面 - 炊きパン’s BPBビルドまとめ</title>
-  <link rel="stylesheet" href="css/style.css?v=1.1.2">
+  <link rel="stylesheet" href="css/style.css?v=1.4.0">
   <script>
     (function() {
       var saved = localStorage.getItem('bpb_theme');
@@ -19,12 +19,18 @@
   <div class="admin-container">
     <header class="admin-header">
       <div>
-        <h1 style="font-size: 1.5rem; font-weight: 800; color: var(--text-main);">⚙️ 自分用ビルド・Tips管理画面</h1>
-        <p style="font-size: 0.875rem; color: var(--text-muted); margin-top: 4px;">ローカル環境専用。ビルドの追加・編集・並び替え、およびネット公開用ファイル（data.js）の出力を行えます。</p>
+        <div class="admin-title-row">
+          <h1 style="font-size: 1.5rem; font-weight: 800; color: var(--text-main);">⚙️ 自分用ビルド・Tips管理画面</h1>
+          <span id="save-mode-badge" class="save-mode-badge">⏳ 保存モード確認中...</span>
+        </div>
+        <p style="font-size: 0.875rem; color: var(--text-muted); margin-top: 4px;">ローカル環境専用。ビルドやTipsの編集、およびネット公開用ファイル（js/data.js・画像）のワンクリック保存を行えます。</p>
       </div>
       <div class="admin-actions">
-        <button id="export-datajs-btn" class="btn btn-primary" style="background: linear-gradient(135deg, #059669, #047857);" title="ネット公開時にこのファイルをjs/data.jsに上書きしてください">
-          📥 ネット公開用 data.js を保存
+        <button id="export-datajs-btn" class="btn btn-primary" style="background: linear-gradient(135deg, #059669, #047857);" title="ワンクリックで js/data.js と新規画像を直接保存します">
+          📥 data.js をワンクリック保存
+        </button>
+        <button id="change-dir-btn" class="btn btn-secondary" style="display: none;" title="記憶している保存先フォルダを変更">
+          📁 保存先変更
         </button>
         <button id="export-json-btn" class="btn btn-secondary" title="バックアップ用JSONデータを出力">
           💾 バックアップ(JSON)
@@ -180,7 +186,9 @@
     </div>
   </div>
 
-  <script src="js/data.js?v=1.3.0"></script>
-  <script src="js/admin.js?v=1.4.0"></script>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/data.js?v=1.4.0"></script>
+  <script src="js/admin.js?v=1.5.0"></script>
 </body>
 </html>
