@@ -134,7 +134,9 @@ const BPB_DATA = {
     "https://note.com/mmgrr/n/nf02fbba5ec18 ランダムスタート初手出現バッグについて検証されているnote",
     "アブラやブッパナシで自分をスタンすると、相手のダガーを起動してしまう",
     "3Rでしか出現しないスキル、10Rでしか出現しないスキルがある",
-    "3Rまでユニークはバッジのみ出現し、4R以降は他のユニークも出現する"
+    "3Rまでユニークはバッジのみ出現し、4R以降は他のユニークも出現する",
+    "開幕のショップは確定で2つのアイテムがセールになる。1円のアイテムもこれに選ばれるので、見た目は2枠未満になることもある",
+    "スピア系のシールド破壊効果は無敵中でも適用される"
   ],
   "builds": [
     {
@@ -288,6 +290,16 @@ const BPB_DATA = {
       "variantDescription": ""
     },
     {
+      "id": "build-1796712620447",
+      "classId": "adventurer",
+      "rank": "A",
+      "title": "水銀ベリロン英雄盾2",
+      "image": "assets/images/build-1796712620447.jpg",
+      "description": "DiscordのVCで流行っていそうなビルド\n正直終盤は弱いと思うが、武器を持ち替えなくてよい分安定して中盤が強い\n本当に浅いので詳しくは分からない",
+      "variantImage": "",
+      "variantDescription": ""
+    },
+    {
       "id": "build-1788817318165",
       "classId": "adventurer",
       "rank": "B",
@@ -306,16 +318,6 @@ const BPB_DATA = {
       "description": "ブーメランの形と鉄スラの相性がいいことを活かした構成\n火力を足しづらく、不利な相手が多いので終盤失速しやすくあまり行きたくない",
       "variantImage": "assets/images/build-1788813653605_variant.jpg",
       "variantDescription": "ハンマーのスタン確率を上げられるフェドーラとも相性が良い\nこちらはパンプキンやエンパを得る掘り出し物を引くことで終盤でもけっこうやれる"
-    },
-    {
-      "id": "build-1788817955744",
-      "classId": "adventurer",
-      "rank": "B",
-      "title": "水銀多武器",
-      "image": "assets/images/build-1788817955744.jpg",
-      "description": "サブクラス選択ターンに施しから強い武器が出て明らかにスタミナ足りないのに武器を捨てたくない時や、複数のデバフ武器を持っているときに行く\n水銀の★は同武器や近接以外の武器では反応しないので注意\n複数種のダガーで埋めるのが一番お手軽\n終盤火力が足りなくなりがち",
-      "variantImage": "",
-      "variantDescription": ""
     },
     {
       "id": "build-1788962199907",
@@ -408,12 +410,12 @@ const BPB_DATA = {
       "variantDescription": ""
     },
     {
-      "id": "build-1790977556866",
+      "id": "build-1796713414386",
       "classId": "general-late",
       "rank": "S",
-      "title": "ホリスピ 無敵",
-      "image": "assets/images/build-1790977556866.jpg",
-      "description": "ホリスピは無敵・シールド構成メタ・デバフ対策をこなしてくれる最強武器\nただし自己スケール力はないので、圧倒するくらいの火力を用意できず殴り合いになると大体負ける\n月盾や複数プリオ構成だと開幕無敵が発動してもったいないので注意",
+      "title": "スパイシーエッグスハンマー",
+      "image": "assets/images/build-1796713414386.jpg",
+      "description": "スパイシーバナナが上方されてから一躍環境に躍り出たビルド\n速攻に弱いこと以外強い点しかない\n個人的にはバナナは4本までにした方が、配置の都合が良い分結果的に強い気がする",
       "variantImage": "",
       "variantDescription": ""
     },
@@ -838,14 +840,14 @@ const BPB_DATA = {
       "variantDescription": ""
     },
     {
-      "id": "build-1791496925954",
+      "id": "build-1790977556866",
       "classId": "general-late",
       "rank": "S",
-      "title": "ヒートエッグス",
-      "image": "assets/images/build-1791496925954.jpg",
-      "description": "最強ビルドの一つ\nエッグスでトウガラシとカップケーキを起動してヒートを爆盛りする構成\n完成すれば他のヒート盛り構成よりも頭一つ抜けてヒート盛り力が高い\n大食を引こうとするのは未知を引いたうえで1/8を通さないといけないので無謀\nなので早めに大食を手に入れない限り基本行ってはいけない",
-      "variantImage": "assets/images/build-1791496925954_variant.jpg",
-      "variantDescription": "スパイシーバナナが強化されたことにより、この方法でヒートを盛るビルドもある程度やれるようになった"
+      "title": "ホリスピ 無敵",
+      "image": "assets/images/build-1790977556866.jpg",
+      "description": "ホリスピは無敵・シールド構成メタ・デバフ対策をこなしてくれる最強武器\nただし自己スケール力はないので、圧倒するくらいの火力を用意できず殴り合いになると大体負ける\n月盾や複数プリオ構成だと開幕無敵が発動してもったいないので注意",
+      "variantImage": "",
+      "variantDescription": ""
     },
     {
       "id": "build-1790984607895",
@@ -888,6 +890,16 @@ const BPB_DATA = {
       "variantDescription": ""
     },
     {
+      "id": "build-1791496925954",
+      "classId": "general-late",
+      "rank": "A",
+      "title": "ヒートエッグス",
+      "image": "assets/images/build-1791496925954.jpg",
+      "description": "エッグスでトウガラシとカップケーキを起動してヒートを爆盛りする構成\n完成すれば他のヒート盛り構成よりも頭一つ抜けてヒート盛り力が高い\n大食を引こうとするのは未知を引いたうえで1/8を通さないといけないので無謀\nなので早めに大食を手に入れない限り基本行ってはいけない",
+      "variantImage": "",
+      "variantDescription": ""
+    },
+    {
       "id": "build-1790982224102",
       "classId": "general-late",
       "rank": "A",
@@ -904,16 +916,6 @@ const BPB_DATA = {
       "title": "ハッピーボム",
       "image": "assets/images/build-1790979885405.jpg",
       "description": "強いが取れない状況の見極めが必要で、相性がいい構成を組んでいるときに引いたら取れる\n相性が良い:バフを消費してスケールする武器構成(マナ杖、レイピア)・バフが重要ではない武器構成(プリ剣、カタナ、デバフ武器)\n相性が悪い:吸血武器・エンパ盛り構成・ヒート盛り構成・森ドラ",
-      "variantImage": "",
-      "variantDescription": ""
-    },
-    {
-      "id": "build-1788967777263",
-      "classId": "general-late",
-      "rank": "A",
-      "title": "ライスラカラス",
-      "image": "assets/images/build-1788967777263.jpg",
-      "description": "ライスラの目くらまし付与力を上げつつ、カラスでラックを奪うというデザイナーズコンボ\nどのサブクラスであってもライスラカラスが揃うショップが来たら迷わず取り、これをメインギミックとできる強さがある\nデバフ付与率上昇は100％が上限なので1.4匹目くらいからその点で無駄ではあるが、ラック除去は実質永続目くらまし付与なのでカラスはあればあるだけ良い",
       "variantImage": "",
       "variantDescription": ""
     },
@@ -958,12 +960,12 @@ const BPB_DATA = {
       "variantDescription": ""
     },
     {
-      "id": "build-1790981398813",
+      "id": "build-1788967777263",
       "classId": "general-late",
-      "rank": "B",
-      "title": "ダンシングドラゴン",
-      "image": "assets/images/build-1790981398813.jpg",
-      "description": "ダンシングドラゴンの★を全埋めした状態\n終盤ではとにかく火力が足りない\nスタミナが重く他に武器を持てないのが致命的\nデバフ対策になる点は優秀\n相性の良いサブクラスと合わせてやっとA評価くらい\nレンジャーは開幕ラックを活かしたクリティカル、リーパーはフォーチュンでヒート盛り、メイジはベル、アドべはフェドーラ、他クラスはやれなさそう",
+      "rank": "A",
+      "title": "ライスラカラス",
+      "image": "assets/images/build-1788967777263.jpg",
+      "description": "ライスラの目くらまし付与力を上げつつ、カラスでラックを奪うというデザイナーズコンボ\nどのサブクラスであってもライスラカラスが揃うショップが来たら迷わず取り、これをメインギミックとできる強さがある\nデバフ付与率上昇は100％が上限なので1.4匹目くらいからその点で無駄ではあるが、ラック除去は実質永続目くらまし付与なのでカラスはあればあるだけ良い",
       "variantImage": "",
       "variantDescription": ""
     },
@@ -1018,6 +1020,26 @@ const BPB_DATA = {
       "variantDescription": ""
     },
     {
+      "id": "build-1790981398813",
+      "classId": "general-late",
+      "rank": "B",
+      "title": "ダンシングドラゴン",
+      "image": "assets/images/build-1790981398813.jpg",
+      "description": "ダンシングドラゴンの★を全埋めした状態\n終盤ではとにかく火力が足りない\nスタミナが重く他に武器を持てないのが致命的\nデバフ対策になる点は優秀\n相性の良いサブクラスと合わせてやっとA評価くらい\nレンジャーは開幕ラックを活かしたクリティカル、リーパーはフォーチュンでヒート盛り、メイジはベル、アドべはフェドーラ、他クラスはやれなさそう",
+      "variantImage": "",
+      "variantDescription": ""
+    },
+    {
+      "id": "build-1788817955744",
+      "classId": "adventurer",
+      "rank": "B",
+      "title": "水銀多武器",
+      "image": "assets/images/build-1788817955744.jpg",
+      "description": "サブクラス選択ターンに施しから強い武器が出て明らかにスタミナ足りないのに武器を捨てたくない時や、複数のデバフ武器を持っているときに行く\n水銀の★は同武器や近接以外の武器では反応しないので注意\n複数種のダガーで埋めるのが一番お手軽\n終盤火力が足りなくなりがち",
+      "variantImage": "",
+      "variantDescription": ""
+    },
+    {
       "id": "build-1790980622013",
       "classId": "general-late",
       "rank": "B",
@@ -1028,7 +1050,7 @@ const BPB_DATA = {
       "variantDescription": ""
     }
   ],
-  "profile": "最高ランクは\nアドべグラマス49\nエンジニアグラマス34\nその他グラマス踏んだことない\nなのでその程度のビルド理解度だと認識してください",
+  "profile": "最高ランクは\nアドべグラマス64\nエンジニアグラマス34\nその他グラマス踏んだことない\nなのでその程度のビルド理解度だと認識してください",
   "otherAndContact": "作った他サイト\nBPB10円ガチャ(初めて作ったサイト)\nhttps://kirimasyaro1118-sys.github.io/BPB1/\nBPBキメラガチャ\nhttps://kirimasyaro1118-sys.github.io/BPB2/\n\n問い合わせ\nTwitter\nhttps://x.com/takitatenopan\n適当なツイートにリプしていただければ回答します",
   "history": "10/9\n汎用(終盤)にヒートエッグスを追加\nTipsを2つ追加\n神木さんの情報提供を元にパイロのビルド3つの内容を変更\nスマホで見たとき上部のTipsが見切れて全文読めない問題を改善"
 };
